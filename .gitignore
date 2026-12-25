@@ -1,0 +1,23 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Browser / automation temp profiles
+.tmp-*/
+.DS_Store
+Thumbs.db
+
+# Scratch diagnostic & verification outputs
+clay/diag-*.png
+clay/preview-*.png
+clay/verify-*.png
+scripts/diag.mjs
+scripts/verify-*.mjs
+
+# Editor files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log

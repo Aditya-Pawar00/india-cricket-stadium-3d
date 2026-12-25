@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Narendra Modi Stadium · Pick Your Seat from the Seat | IND vs AUS 3rd T20I</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <!-- Main Real-Time 4K WebGL Canvas -->
+  <canvas id="stadium-canvas"></canvas>
+
+  <!-- Optional Pixel-Aligned 4K Photoreal Plate Layer (auto-fades in at canonical viewpoints when plate exists) -->
+  <div id="plate-layer" aria-hidden="true">
+    <img id="plate-img" alt="" draggable="false" />
+  </div>
+
+  <!-- Subtle cinematic vignette + tricolor accent hairline -->
+  <div id="vignette"></div>
+  <div id="tricolor-bar"></div>
+
+  <!-- TOP NAVIGATION BAR (Halcyon-inspired editorial dark glass bar, India-centric) -->
+  <header id="topbar">
+    <div class="brand-group">
+      <button id="btn-home" class="brand-btn" title="Return to Aerial Stadium Overview">
+        <span class="live-dot"></span>
+        <span class="brand-title">INDIA vs AUSTRALIA</span>
+        <span class="brand-sep">·</span>
+        <span class="brand-sub">3rd T20I · Narendra Modi Stadium, Ahmedabad</span>
+      </button>
+    </div>
+
+    <!-- Step Breadcrumb: Pre-Match In-Stadium Booking Journey -->
+    <nav id="steps-nav" aria-label="Booking steps">
+      <button class="step-pill active" data-step="1"><span>1</span> Pick stand</button>
+      <button class="step-pill" data-step="2"><span>2</span> Click 3D seats</button>
+      <button class="step-pill" data-step="3"><span>3</span> Sit in view</button>
+      <button class="step-pill" data-step="4"><span>4</span> Pay via UPI</button>
+    </nav>
+
+    <div class="top-right">
+      <div id="live-score-chip" class="score-chip">
+        <span class="tri-dot" aria-hidden="true"></span>
+        <strong id="hud-score">28 Dec · 7 PM IST</strong>
+        <span id="hud-overs">in 02:49:18</span>
+      </div>
+      <button id="btn-quick-book" class="btn-book-cta">Book Tickets →</button>
+    </div>
+  </header>
+
+  <!-- LEFT PANEL: Price Band Key + Quick Seat Finder + Camera Views -->
+  <aside id="left-rail">
+    <div class="glass-card price-legend">
+      <div class="card-kicker">BOOK BY STAND · INR (₹)</div>
+      <div id="price-band-list"></div>
+      <div class="demand-note">
+        <span class="demand-dot"></span>
+        <span><strong>4,820 seats</strong> open · Demo preview</span>
+      </div>
+    </div>
+
+    <div class="glass-card quick-filters">
+      <div class="card-kicker">QUICK FIND</div>
+      <div class="qf-list">
+        <button class="qf-btn" data-find="best">★ Best Pitch View · ₹12,500</button>
+        <button class="qf-btn" data-find="value">⚡ Popular Side · ₹6,500</button>
+        <button class="qf-btn" data-find="budget">₹ Budget Under ₹1,500</button>
+      </div>
+    </div>
+
+    <div class="glass-card cam-controls">
+      <div class="card-kicker">EXPERIENCE STADIUM LIVE</div>
+      <div class="cam-grid">
+        <button class="cam-btn active" data-cam="overview">Aerial</button>
+        <button class="cam-btn" data-cam="spidercam">Spidercam</button>
+        <button class="cam-btn" data-cam="bowler">Bowler End</button>
+        <button class="cam-btn" data-cam="batter">Striker View</button>
+        <button class="cam-btn" data-cam="stump">Pitchside</button>
+        <button class="cam-btn vip" data-cam="vip_skybox">VIP Skybox</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT: HOVER SECTION CARD (follows mouse / docks right when hovering any of 48 blocks) -->
+  <div id="hover-card" class="glass-card hidden">
+    <div class="hover-header">
+      <span id="hover-swatch" class="swatch-lg"></span>
+      <div>
+        <div id="hover-section-title" class="hover-title">Section 101</div>
+        <div id="hover-stand" class="hover-sub">Pavilion South · Lower Tier</div>
+      </div>
+    </div>
+    <div class="hover-price-row">
+      <span id="hover-price" class="hover-price">₹12,500</span>
+      <span id="hover-left" class="hover-left">72 seats left</span>
+    </div>
+    <div id="hover-stars" class="hover-stars">★★★★★</div>
+    <div id="hover-desc" class="hover-desc">Straight behind bowler’s arm · Dead-center pitch view</div>
+    <div class="hover-hint">Click block to zoom into seats →</div>
+  </div>
+
+  <!-- TINY CURSOR-FOLLOWING TOOLTIP WHEN HOVERING REAL 3D CHAIRS INSIDE THE STADIUM -->
+  <div id="seat-tooltip" class="hidden">
+    <strong id="st-title">Row E · Seat 6</strong>
+    <span id="st-sub">₹6,500 · Click to pick seat</span>
+  </div>
+
+  <!-- ULTRA-SLIM BOTTOM DOCK (NO POPUP COVERING THE STADIUM! Pick chairs straight on the 3D steps) -->
+  <div id="seat-dock" class="glass-card hidden">
+    <div class="dock-info">
+      <span id="dock-swatch" class="swatch-lg"></span>
+      <div>
+        <div id="dock-block" class="dock-block">Block 119 · West Cover Point · Gate 7</div>
+        <div id="dock-seats" class="dock-seats">Click glowing 3D chairs in the stadium to select (up to 4)</div>
+      </div>
+    </div>
+    <div class="dock-right">
+      <span id="dock-total" class="dock-total">₹0</span>
+      <button id="dock-back" class="btn-secondary">← Bowl</button>
+      <button id="dock-sit" class="btn-secondary" disabled>👁 Sit in Seat</button>
+      <button id="dock-pay" class="btn-primary" disabled>Pay via UPI →</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM FLOATING STATUS & MODE SWITCHER BAR -->
+  <footer id="bottom-bar">
+    <div id="helper-pill" class="helper-pill">
+      Pre-Match Stadium · Click any stand to zoom onto the real 3D chairs and pick your seats directly inside the bowl
+    </div>
+
+    <div class="mode-pills">
+      <button id="btn-toggle-plate" class="pill-btn hidden" title="Toggle 4K Photoreal Plate overlay">4K Photoreal</button>
+      <button id="btn-toggle-sim" class="pill-btn active" title="Pause/resume pre-match warmup animation">Warmup: ON</button>
+      <button id="btn-toggle-clay" class="pill-btn dev-only" title="Toggle architectural ?clay reference mode">Clay Mode</button>
+      <button id="btn-export-clay" class="pill-btn dev-only" title="Press P to save current frame as high-res PNG">Save PNG (P)</button>
+      <button id="btn-export-all" class="pill-btn dev-only" title="Press O to export all 8 canonical 16:9 clay reference shots">Export All (O)</button>
+    </div>
+  </footer>
+
+  <!-- BOUNDARY EVENT CELEBRATION BANNER (SIX! / FOUR!) -->
+  <div id="event-banner" class="hidden">
+    <span id="event-text">SIX!</span>
+  </div>
+
+  <!-- CHECKOUT MODAL (Step 3: India UPI / GPay / PhonePe / RuPay simulation) -->
+  <div id="checkout-modal" class="modal-backdrop hidden">
+    <div class="modal-card glass-card">
+      <div class="modal-head">
+        <div>
+          <div class="card-kicker">INSTANT BOOKING · AHMEDABAD</div>
+          <h2>Confirm your match tickets</h2>
+        </div>
+        <button id="checkout-close" class="icon-btn">✕</button>
+      </div>
+
+      <div class="ticket-summary-box">
+        <div class="ts-row">
+          <span class="ts-match">INDIA vs AUSTRALIA · 3rd T20I</span>
+          <span class="ts-date">28 Dec · 7:00 PM IST</span>
+        </div>
+        <div class="ts-details">
+          <div><small>BLOCK</small><strong id="co-block">119</strong></div>
+          <div><small>ROW / SEATS</small><strong id="co-seats">H · 11, 12</strong></div>
+          <div><small>GATE</small><strong id="co-gate">Gate 7</strong></div>
+        </div>
+        <div class="ts-bill">
+          <div><span>Ticket Subtotal</span><span id="co-sub">₹13,000</span></div>
+          <div><span>GST &amp; Convenience (18% demo)</span><span id="co-fee">₹940</span></div>
+          <div class="ts-total"><span>Total Payable</span><strong id="co-total">₹13,940</strong></div>
+        </div>
+      </div>
+
+      <div class="pay-methods">
+        <div class="card-kicker">SELECT PAYMENT METHOD (DEMO · NO REAL CHARGE)</div>
+        <div class="pay-grid">
+          <button class="pay-opt active" data-pay="UPI">⚡ UPI / GPay / PhonePe</button>
+          <button class="pay-opt" data-pay="RuPay">💳 RuPay / Visa / MC</button>
+          <button class="pay-opt" data-pay="NetBank">🏦 Net Banking</button>
+        </div>
+      </div>
+
+      <button id="btn-confirm-buy" class="btn-primary full-w">
+        Pay &amp; Unlock VIP Skybox Upgrade →
+      </button>
+    </div>
+  </div>
+
+  <!-- VIP TICKET FLIP OVERLAY (Step 4: Ticket flips into holographic Corporate Skybox Pass & flies you into Box 07!) -->
+  <div id="vip-flip-overlay" class="modal-backdrop hidden">
+    <div class="vip-flip-stage">
+      <div id="vip-ticket-card" class="vip-ticket-card">
+        <div class="vip-face vip-front">
+          <div class="vip-tricolor"></div>
+          <div class="vip-kicker">MATCH TICKET CONFIRMED</div>
+          <div class="vip-title">IND vs AUS · 3rd T20I</div>
+          <div class="vip-sub">Narendra Modi Stadium, Ahmedabad</div>
+          <div id="vf-front-seats" class="vip-seat-big">Block 119 · Row H · 11, 12</div>
+          <div class="vip-flip-hint">Upgrading to Hospitality Pass…</div>
+        </div>
+        <div class="vip-face vip-back">
+          <div class="vip-tricolor"></div>
+          <div class="vip-kicker gold">★ VIP HOSPITALITY ACCESS GRANTED</div>
+          <div class="vip-title gold">Corporate Skybox 07</div>
+          <div class="vip-sub">West Level 2 · Private Marble Lounge &amp; Open Bar</div>
+          <div class="vip-qr-row">
+            <svg class="qr-svg" viewBox="0 0 29 29" width="66" height="66" aria-hidden="true">
+              <rect width="29" height="29" fill="#ffffff" rx="2"/>
+              <path fill="#0f172a" d="M2 2h7v7H2V2zm1 1v5h5V3H3zm1 1h3v3H4V4zm16-2h7v7h-7V2zm1 1v5h5V3h-5zm1 1h3v3h-3V4zM2 20h7v7H2v-7zm1 1v5h5v-5H3zm1 1h3v3H4v-3zm7-19h2v2h-2V3zm3 0h1v3h-1V3zm2 2h2v2h-2V5zm-4 3h2v1h-2V8zm3 1h3v2h-3V9zm-12 2h2v2H2v-2zm3 0h2v1H5v-1zm3 1h2v2H8v-2zm3-1h1v3h-1v-3zm2 1h3v1h-3v-1zm4-1h2v2h-2v-2zm3 0h2v3h-2v-3zm3 0h2v1h-2v-1zm-22 3h1v2H3v-2zm2 1h2v2H5v-2zm4-1h3v2H9v-2zm4 1h2v2h-2v-2zm3-1h2v1h-2v-1zm3 1h1v3h-1v-3zm2-1h2v2h-2v-2zm3 1h2v2h-2v-2zm-14 3h2v2h-2v-2zm3 1h2v1h-2v-1zm3-1h2v2h-2v-2zm4 0h3v2h-3v-2zm-10 3h3v2h-3v-2zm4 1h2v2h-2v-2zm3-1h2v2h-2v-2zm3 1h2v3h-2v-3zm3-1h2v2h-2v-2zm-13 3h2v2h-2v-2zm4 0h2v2h-2v-2zm3 1h2v2h-2v-2zm3-1h2v2h-2v-2zm3 1h2v2h-2v-2zm-10 2h2v2h-2v-2zm4 0h3v2h-3v-2zm4 0h2v2h-2v-2zm3 0h2v2h-2v-2z"/>
+            </svg>
+            <div class="vip-pass-meta">
+              <div><small>HOLDER</small><strong>GUEST OF INDIA</strong></div>
+              <div><small>GATE / LIFT</small><strong>GATE 1 · VIP LIFT B</strong></div>
+              <div><small>PASS ID</small><strong id="vf-pass-id">NMS-07-8842</strong></div>
+            </div>
+          </div>
+          <button id="btn-fly-skybox" class="btn-gold full-w">Enter Glass Corporate Skybox 07 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RETURN / IN-SEAT QUICK HUD -->
+  <div id="seat-view-hud" class="glass-card hidden">
+    <div class="sv-badge">
+      <span id="sv-swatch" class="swatch-lg"></span>
+      <div>
+        <div id="sv-title" class="sv-title">Block 119 · Row H · Seats 11–12</div>
+        <div id="sv-sub" class="sv-sub">Live 4K Real-Time Sightline · Facing Pitch</div>
+      </div>
+    </div>
+    <div class="sv-btns">
+      <button id="sv-back-seats" class="btn-secondary">Back to seats</button>
+      <button id="sv-buy" class="btn-primary">Book Now</button>
+    </div>
+  </div>
+
+  <!-- CLAY EXPORT TOAST -->
+  <div id="toast" class="hidden"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
